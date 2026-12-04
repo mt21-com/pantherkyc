@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PantherKyc — Pre-KYC'd Crypto Cards</title>
+<meta name="description" content="Buy pre-verified, KYC-completed crypto cards. Instant code delivery, no shipping." />
+<style>
+  :root{
+    --bg:#fbfbfa;--surface:#ffffff;--ink:#12181d;--muted:#6b7680;--line:#e6e8ea;
+    --accent:#0f766e;--accent-soft:#e6f4f1;--accent-ink:#0b5f59;--warn:#b45309;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --shadow-lg:0 2px 4px rgba(16,24,40,.05), 0 18px 48px rgba(16,24,40,.10);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+  h1,h2,h3{line-height:1.2;letter-spacing:-.02em;margin:0;}
+  h1{font-size:clamp(2rem,5vw,3.25rem);font-weight:700;}
+  h2{font-size:clamp(1.5rem,3vw,2rem);font-weight:700;}
+  h3{font-size:1.05rem;font-weight:650;}
+  p{margin:0;}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;}
+  img,svg{display:block;max-width:100%;}
+  .wrap{width:min(1160px,100% - 2.5rem);margin-inline:auto;}
+  .muted{color:var(--muted);}
+
+  .topbar{background:var(--ink);color:#cfd8dd;font-size:.8rem;text-align:center;padding:.5rem 1rem;}
+  header{position:sticky;top:0;z-index:50;background:rgba(251,251,250,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);}
+  .nav{display:flex;align-items:center;gap:1.5rem;height:66px;}
+  .logo{display:flex;align-items:center;gap:.55rem;font-weight:700;letter-spacing:-.02em;font-size:1.05rem;}
+  .logo-mark{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:.8rem;font-weight:700;}
+  .nav-links{display:flex;gap:.25rem;margin-left:auto;}
+  .nav-links a{padding:.5rem .8rem;border-radius:9px;font-size:.9rem;font-weight:500;color:#3d474f;transition:background .18s,color .18s;}
+  .nav-links a:hover{background:var(--accent-soft);color:var(--accent-ink);}
+  .cart-btn{display:flex;align-items:center;gap:.45rem;padding:.55rem .9rem;border-radius:10px;background:var(--ink);color:#fff;font-size:.86rem;font-weight:600;transition:transform .15s,opacity .15s;}
+  .cart-btn:hover{transform:translateY(-1px);opacity:.92;}
+  .cart-count{background:var(--accent);border-radius:20px;padding:0 .42rem;font-size:.72rem;line-height:1.5;}
+  .burger{display:none;padding:.5rem;border-radius:8px;color:var(--ink);}
+
+  .drawer{position:fixed;inset:0 0 0 auto;width:min(320px,86vw);background:var(--surface);z-index:100;transform:translateX(102%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;padding:1.25rem;box-shadow:var(--shadow-lg);}
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;}
+  .drawer a{padding:.8rem .6rem;border-radius:10px;font-weight:500;border-bottom:1px solid var(--line);}
+  .drawer a:hover{background:var(--accent-soft);}
+  .scrim{position:fixed;inset:0;background:rgba(10,15,20,.35);z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;}
+  .scrim.open{opacity:1;pointer-events:auto;}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem 1.35rem;border-radius:11px;font-weight:600;font-size:.92rem;transition:transform .15s,background .18s,opacity .18s;white-space:nowrap;}
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-primary:hover{background:var(--accent-ink);transform:translateY(-1px);}
+  .btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:#c9cfd4;background:#f7f8f8;}
+  .btn-dark{background:var(--ink);color:#fff;}
+  .btn-dark:hover{transform:translateY(-1px);opacity:.94;}
+  .btn-block{width:100%;}
+  .btn-sm{padding:.55rem .9rem;font-size:.84rem;border-radius:9px;}
+
+  .hero{padding:clamp(3rem,7vw,5.5rem) 0 clamp(2.5rem,5vw,4rem);}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(2rem,5vw,4rem);align-items:center;}
+  .pill{display:inline-flex;align-items:center;gap:.4rem;background:var(--accent-soft);color:var(--accent-ink);font-size:.78rem;font-weight:600;padding:.35rem .7rem;border-radius:50px;margin-bottom:1.1rem;}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+  .hero h1{margin-bottom:1rem;}
+  .hero h1 em{font-style:normal;color:var(--accent);}
+  .hero .lede{font-size:1.075rem;color:var(--muted);max-width:46ch;margin-bottom:1.75rem;}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:.7rem;margin-bottom:2rem;}
+  .trust{display:flex;flex-wrap:wrap;gap:1.5rem;font-size:.82rem;color:var(--muted);}
+  .hero-art{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:1.5rem;box-shadow:var(--shadow-lg);}
+  .card-visual{border-radius:14px;padding:1.25rem;color:#fff;position:relative;overflow:hidden;background:linear-gradient(135deg,#0f766e,#0b5147 55%,#0f2d2a);min-height:180px;display:flex;flex-direction:column;justify-content:space-between;}
+  .card-visual::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 65%);top:-90px;right:-70px;}
+  .cv-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1;}
+  .cv-brand{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;opacity:.85;}
+  .cv-chip{width:30px;height:22px;border-radius:5px;background:linear-gradient(135deg,#e9d8a6,#c4a35a);}
+  .cv-num{font-family:var(--mono);font-size:1rem;letter-spacing:.14em;position:relative;z-index:1;}
+  .cv-bottom{display:flex;justify-content:space-between;font-size:.7rem;opacity:.85;position:relative;z-index:1;}
+  .art-rows{margin-top:1.1rem;display:grid;gap:.55rem;}
+  .art-row{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);}
+  .art-row b{color:var(--ink);font-weight:600;}
+
+  section.pad{padding:clamp(2.5rem,6vw,4.5rem) 0;}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;margin-bottom:2rem;flex-wrap:wrap;}
+  .sec-head p{color:var(--muted);font-size:.95rem;max-width:52ch;margin-top:.4rem;}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:1.25rem;}
+  .product{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;}
+  .product:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+  .p-thumb{aspect-ratio:16/10;display:grid;place-items:center;position:relative;background:var(--accent-soft);}
+  .p-thumb .mini-card{width:60%;aspect-ratio:1.58;border-radius:9px;padding:.7rem;color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 20px rgba(11,95,89,.28);}
+  .mini-card .mc-brand{letter-spacing:.14em;text-transform:uppercase;font-size:.5rem;opacity:.9;}
+  .mini-card .mc-num{font-family:var(--mono);letter-spacing:.1em;font-size:.56rem;}
+  .badge{position:absolute;top:.7rem;left:.7rem;background:var(--surface);color:var(--accent-ink);font-size:.68rem;font-weight:700;padding:.2rem .5rem;border-radius:6px;border:1px solid #d3e7e3;}
+  .p-body{padding:1.05rem 1.1rem 1.15rem;display:flex;flex-direction:column;gap:.45rem;flex:1;}
+  .p-cat{font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-ink);}
+  .p-body h3{font-size:1rem;}
+  .p-desc{font-size:.845rem;color:var(--muted);flex:1;}
+  .p-foot{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.5rem;}
+  .price{font-size:1.12rem;font-weight:700;}
+  .price small{font-size:.72rem;font-weight:500;color:var(--muted);display:block;}
+  .tier-note{font-size:.7rem;color:var(--accent-ink);font-weight:600;margin-top:.1rem;}
+
+  .tier-table{width:100%;border-collapse:collapse;font-size:.86rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .tier-table th,.tier-table td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--line);}
+  .tier-table tr:last-child td{border-bottom:0;}
+  .tier-table th{background:#f7f9f9;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);}
+  .tier-table td:last-child{text-align:right;font-weight:700;}
+  .tier-table .best{background:var(--accent-soft);}
+
+  .toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1.75rem;}
+  .chip{padding:.5rem .95rem;border-radius:50px;font-size:.84rem;font-weight:550;border:1px solid var(--line);background:var(--surface);color:#404a52;transition:all .16s;}
+  .chip:hover{border-color:#c5cdd2;}
+  .chip.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .search{margin-left:auto;padding:.55rem .85rem;border-radius:10px;border:1px solid var(--line);font-size:.86rem;min-width:200px;background:var(--surface);font-family:inherit;}
+
+  .cart-layout{display:grid;grid-template-columns:1.6fr .9fr;gap:2rem;align-items:start;}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.35rem;}
+  .cart-item{display:grid;grid-template-columns:64px 1fr auto;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line);align-items:center;}
+  .cart-item:last-child{border-bottom:0;}
+  .ci-thumb{width:64px;height:44px;border-radius:7px;}
+  .ci-name{font-weight:600;font-size:.94rem;}
+  .ci-meta{font-size:.78rem;color:var(--muted);}
+  .qty{display:flex;align-items:center;gap:.5rem;}
+  .qty button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;font-size:.95rem;background:var(--surface);color:var(--ink);}
+  .qty span{min-width:1.4rem;text-align:center;font-size:.88rem;font-weight:600;}
+  .ci-price{font-weight:700;font-size:.95rem;text-align:right;}
+  .ci-remove{font-size:.74rem;color:#b04a4a;font-weight:500;margin-top:.2rem;}
+  .sum-row{display:flex;justify-content:space-between;font-size:.9rem;padding:.45rem 0;color:var(--muted);}
+  .sum-row.discount{color:var(--accent-ink);font-weight:600;}
+  .sum-total{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:700;padding-top:.85rem;margin-top:.6rem;border-top:1px solid var(--line);}
+  .empty{text-align:center;padding:3.5rem 1rem;}
+
+  .steps{display:flex;gap:.5rem;align-items:center;margin-bottom:2rem;flex-wrap:wrap;font-size:.8rem;font-weight:600;color:var(--muted);}
+  .step{display:flex;align-items:center;gap:.45rem;}
+  .step-n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);font-size:.72rem;}
+  .step.active{color:var(--ink);}
+  .step.active .step-n{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .step.done .step-n{background:var(--accent-soft);border-color:#bfe0da;color:var(--accent-ink);}
+  .sep{width:16px;height:1px;background:var(--line);}
+
+  .field{margin-bottom:1rem;}
+  .field label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.35rem;}
+  .field input{width:100%;padding:.72rem .85rem;border-radius:10px;border:1px solid var(--line);font-size:.92rem;font-family:inherit;background:var(--surface);}
+  .field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+  .field .hint{font-size:.75rem;color:var(--muted);margin-top:.3rem;}
+  .field.err input{border-color:#d16a5a;box-shadow:0 0 0 3px #fbeae7;}
+  .field .msg{font-size:.75rem;color:#b04a4a;margin-top:.3rem;display:none;}
+  .field.err .msg{display:block;}
+
+  .pay-box{background:#f6fbfa;border:1px solid #cfe8e3;border-radius:12px;padding:1.1rem;margin-bottom:1.1rem;}
+  .pay-row{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0;}
+  .pay-code{font-family:var(--mono);font-size:.78rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.45rem .6rem;display:flex;align-items:center;gap:.5rem;overflow-wrap:anywhere;max-width:100%;}
+  .copy{font-size:.7rem;font-weight:600;color:var(--accent-ink);white-space:nowrap;}
+  .pay-note{font-size:.78rem;color:#5a6a70;margin-top:.2rem;}
+
+  .confirm-hero{text-align:center;padding:1rem 0 2rem;}
+  .ok-ring{width:62px;height:62px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;margin:0 auto 1.1rem;font-size:1.6rem;}
+  .code-card{border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;margin-bottom:.85rem;background:var(--surface);}
+  .code-card-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:.55rem;}
+  .code-card h4{margin:0;font-size:.92rem;}
+  .code-card .tag{font-size:.68rem;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);padding:.15rem .45rem;border-radius:5px;}
+  .code-row{display:flex;align-items:center;justify-content:space-between;gap:.8rem;background:#f7f9f9;border:1px dashed #d3dbdd;border-radius:9px;padding:.65rem .8rem;}
+  .code-val{font-family:var(--mono);font-size:.86rem;letter-spacing:.06em;overflow-wrap:anywhere;}
+  .meta-list{font-size:.82rem;color:var(--muted);margin-top:.6rem;display:grid;gap:.15rem;}
+  .meta-list b{color:var(--ink);font-weight:600;}
+
+  .alert{border-radius:11px;padding:.85rem 1rem;font-size:.84rem;margin-bottom:1.25rem;display:flex;gap:.6rem;align-items:flex-start;}
+  .alert-info{background:#eef6fb;border:1px solid #cfe4f2;color:#22506b;}
+  .alert-warn{background:#fdf6ec;border:1px solid #f0dcbd;color:#7a4f14;}
+
+  .detail{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(1.5rem,4vw,3rem);align-items:start;}
+  .detail-art{background:var(--accent-soft);border-radius:18px;aspect-ratio:4/3;display:grid;place-items:center;border:1px solid #d8ebe7;}
+  .detail-art .mini-card{width:62%;}
+  .crumb{font-size:.8rem;color:var(--muted);margin-bottom:1rem;display:flex;gap:.4rem;flex-wrap:wrap;}
+  .detail h1{font-size:clamp(1.7rem,3.6vw,2.3rem);margin-bottom:.6rem;}
+  .price-lg{font-size:1.9rem;font-weight:700;margin:.6rem 0 1.2rem;}
+  .price-lg small{font-size:.8rem;font-weight:500;color:var(--muted);margin-left:.4rem;}
+  .specs{list-style:none;padding:0;margin:1.4rem 0;display:grid;gap:.55rem;font-size:.87rem;}
+  .specs li{display:flex;gap:.6rem;color:#39434a;}
+  .specs li::before{content:"✓";color:var(--accent);font-weight:700;flex:none;}
+  .qty-line{display:flex;align-items:center;gap:1rem;margin-bottom:1.1rem;}
+  .qty-box{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);}
+  .qty-box button{width:36px;height:40px;font-size:1.05rem;color:var(--ink);}
+  .qty-box span{width:34px;text-align:center;font-weight:600;font-size:.9rem;}
+
+  .faq{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+  .faq details{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:1rem 1.1rem;}
+  .faq summary{font-weight:600;font-size:.9rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:1rem;}
+  .faq summary::-webkit-details-marker{display:none;}
+  .faq summary::after{content:"+";color:var(--accent);font-size:1.1rem;}
+  .faq details[open] summary::after{content:"–";}
+  .faq details p{font-size:.85rem;color:var(--muted);margin-top:.6rem;}
+
+  footer{border-top:1px solid var(--line);padding:2.5rem 0 2rem;margin-top:2rem;font-size:.85rem;color:var(--muted);}
+  .foot-grid{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;}
+  .foot-links{display:flex;gap:1.4rem;flex-wrap:wrap;}
+
+  .toast{position:fixed;bottom:1.25rem;left:50%;transform:translate(-50%,140%);background:var(--ink);color:#fff;padding:.75rem 1.15rem;border-radius:11px;font-size:.86rem;font-weight:500;z-index:200;transition:transform .3s;max-width:calc(100% - 2rem);}
+  .toast.show{transform:translate(-50%,0);}
+
+  @media (max-width:900px){
+    .hero-grid,.cart-layout,.detail,.faq{grid-template-columns:1fr;}
+    .hero-art{order:-1;max-width:420px;margin-inline:auto;width:100%;}
+    .nav-links{display:none;}
+    .burger{display:grid;place-items:center;margin-left:auto;}
+  }
+  @media (max-width:600px){
+    .search{margin-left:0;width:100%;}
+    .cart-item{grid-template-columns:52px 1fr;row-gap:.5rem;}
+    .ci-price{grid-column:1/-1;text-align:left;}
+    .p-foot{flex-direction:column;align-items:stretch;}
+    .p-foot .btn{width:100%;}
+    .sep{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">Pre-verified crypto cards · Instant code delivery · No shipping required</div>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#/"><span class="logo-mark">PK</span> PantherKyc</a>
+    <nav class="nav-links">
+      <a href="#/">Home</a>
+      <a href="#/shop">Shop</a>
+      <a href="#/cart">Cart</a>
+      <a href="#/checkout">Checkout</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="cart-btn" href="#/cart">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span>Cart</span><span class="cart-count" id="cartCount">0</span>
+    </a>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <span class="logo"><span class="logo-mark">PK</span> PantherKyc</span>
+    <button id="drawerClose" aria-label="Close menu">✕</button>
+  </div>
+  <a href="#/">Home</a>
+  <a href="#/shop">Shop</a>
+  <a href="#/cart">Cart</a>
+  <a href="#/checkout">Checkout</a>
+</aside>
+
+<main id="app"></main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <span class="logo" style="margin-bottom:.6rem"><span class="logo-mark">PK</span> PantherKyc</span>
+        <p style="max-width:34ch">Verified crypto card access keys. Delivered instantly, no shipping, no waiting.</p>
+      </div>
+      <div class="foot-links">
+        <a href="#/shop">Shop</a>
+        <a href="#/cart">Cart</a>
+        <a href="#/checkout">Checkout</a>
+        <a href="#/">Home</a>
+      </div>
+    </div>
+    <p style="margin-top:1.75rem;font-size:.78rem">© 2026 PantherKyc. Digital goods only. Payment accepted in USDT (Solana).</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   CONFIG — edit these two lines only
+   ========================================================= */
+const TG_HANDLE = "@pantherd2";
+const USDT_SOL  = "AA1AEwQHUuQoa1shMzuc8BzE3Zo4KDnRbU8nynHvuE8N";
+
+/* =========================================================
+   DATA
+   ========================================================= */
+const PRODUCTS = [
+  {
+    id: "redot", name: "Redot KYC", category: "Card", tag: "Best seller",
+    desc: "Fully verified Redot card account, ready to use. KYC already completed on the buyer's behalf.",
+    long: "A pre-verified Redot crypto card setup. The KYC process is already finished, so you skip the verification wait entirely. Your access key unlocks the account details and gives you a working card profile ready for spending.",
+    specs: ["KYC pre-completed", "Virtual + physical-ready profile", "Delivered as an access key", "Activated within one business day"],
+    color: "linear-gradient(135deg,#0f766e,#0b3f39)"
+  },
+  {
+    id: "plasma", name: "Plasma KYC", category: "Card", tag: "",
+    desc: "Plasma card with completed verification. Access key delivered right after payment confirmation.",
+    long: "Plasma issues a crypto-native card with fast settlement. This listing ships a fully KYC'd profile — no documents, no selfie liveness checks, no approval queue.",
+    specs: ["KYC pre-completed", "Fast settlement network", "Access key delivery", "Support via Telegram after purchase"],
+    color: "linear-gradient(135deg,#1d4ed8,#0f2a63)"
+  },
+  {
+    id: "solcard", name: "Solcard KYC", category: "Card", tag: "",
+    desc: "Solcard account with verification done. Simple, fast, and ready for immediate use.",
+    long: "Solcard is built for users who want a low-friction card on Solana rails. This product delivers a KYC-verified account access key so the card is usable the moment you receive it.",
+    specs: ["KYC pre-completed", "Solana-based rails", "Access key delivery", "One key per account"],
+    color: "linear-gradient(135deg,#7c3aed,#2e1065)"
+  },
+  {
+    id: "kast", name: "KAST KYC", category: "Card", tag: "New",
+    desc: "KAST card with KYC finished in advance. Delivered as a unique access code after checkout.",
+    long: "KAST offers a modern crypto card experience. This listing gives you a fully verified profile so you can use the card straight away.",
+    specs: ["KYC pre-completed", "Modern card interface", "Unique access code", "Optional email delivery"],
+    color: "linear-gradient(135deg,#b45309,#5c2e07)"
+  },
+  {
+    id: "bundle", name: "All Access Bundle", category: "Bundle", tag: "Best value",
+    desc: "Every verified card profile in one order. Best per-card rate across the whole catalogue.",
+    long: "Order all four verified profiles together: Redot, Plasma, Solcard, and KAST. One order, one Telegram handover, four working cards.",
+    specs: ["All four KYC'd cards", "Single order, four codes", "Delivered instantly", "Best per-card value"],
+    color: "linear-gradient(135deg,#334155,#0f172a)"
+  }
+];
+
+const CATEGORIES = ["All", "Card", "Bundle"];
+
+/* Tier pricing — applied to TOTAL units in the cart */
+const TIERS = [
+  { qty: 1, price: 1750 },
+  { qty: 2, price: 3000 },
+  { qty: 3, price: 4200 },
+  { qty: 5, price: 6000 }
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const CART_KEY = "pk_cart_v1";
+const ORDER_KEY = "pk_last_order_v1";
+
+let state = {
+  cart: loadCart(), filter: "All", search: "", qty: {},
+  checkoutStep: 1, buyer: { name: "", email: "", tg: "" }
+};
+
+function getProduct(id){ return PRODUCTS.find(p=>p.id===id); }
+function loadCart(){
+  try{
+    const raw = localStorage.getItem(CART_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter(i => i && i.id && getProduct(i.id)) : [];
+  }catch{ return []; }
+}
+function saveCart(){
+  try{ localStorage.setItem(CART_KEY, JSON.stringify(state.cart)); }catch{}
+}
+function cartCount(){ return state.cart.reduce((n,i)=>n+i.qty,0); }
+
+function pricingFor(units){
+  const n = Math.max(0, units);
+  if(n === 0) return { total:0, tier:null, perCard:0, listTotal:0, saving:0 };
+  let chosen = TIERS[0];
+  for(const t of TIERS){ if(n >= t.qty) chosen = t; }
+  const largest = TIERS[TIERS.length - 1];
+  let total;
+  if(n > largest.qty){
+    const perUnit = largest.price / largest.qty;
+    total = Math.round(largest.price + perUnit * (n - largest.qty));
+  }else{
+    total = chosen.price;
+  }
+  const listTotal = n * 1750;
+  return { total, tier: chosen, perCard: Math.round(total / n), listTotal, saving: Math.max(0, listTotal - total) };
+}
+function cartPricing(){ return pricingFor(cartCount()); }
+
+/* =========================================================
+   UTIL
+   ========================================================= */
+const $ = (s,root=document)=>root.querySelector(s);
+function money(n){
+  return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(n);
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+let toastTimer;
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2400);
+}
+
+async function copyText(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    toast("Copied to clipboard");
+  }catch{
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("Copied to clipboard"); }
+    catch{ toast("Copy failed — select manually"); }
+    ta.remove();
+  }
+}
+
+function randChars(n, alphabet){
+  const bytes = new Uint8Array(n);
+  crypto.getRandomValues(bytes);
+  let out = "";
+  for(let i=0;i<n;i++) out += alphabet[bytes[i] % alphabet.length];
+  return out;
+}
+function generateCode(product){
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const D = "0123456789";
+  const prefix = product.id.slice(0,3).toUpperCase();
+  return ["PK", prefix + randChars(3, A), randChars(4, A), randChars(4, A), randChars(4, D)].join("-");
+}
+
+/* =========================================================
+   RENDER HELPERS
+   ========================================================= */
+function miniCardHTML(p){
+  return `<div class="mini-card" style="background:${p.color}">
+    <span class="mc-brand">${esc(p.name.split(" ")[0])}</span>
+    <span class="mc-num">•••• ${randChars(4,"0123456789")}</span>
+  </div>`;
+}
+
+function productCardHTML(p){
+  return `<article class="product">
+    <a href="#/product/${p.id}" class="p-thumb" aria-label="View ${esc(p.name)}">
+      ${p.tag ? `<span class="badge">${esc(p.tag)}</span>` : ""}
+      ${miniCardHTML(p)}
+    </a>
+    <div class="p-body">
+      <span class="p-cat">${esc(p.category)} · KYC'd</span>
+      <h3><a href="#/product/${p.id}">${esc(p.name)}</a></h3>
+      <p class="p-desc">${esc(p.desc)}</p>
+      <div class="p-foot">
+        <div class="price">${money(1750)}<small>per card</small></div>
+        <button class="btn btn-primary btn-sm" data-add="${p.id}">Add to cart</button>
+      </div>
+      <div class="tier-note">2 for ${money(3000)} · 3 for ${money(4200)} · 5 for ${money(6000)}</div>
+    </div>
+  </article>`;
+}
+
+function tierTableHTML(){
+  return `<table class="tier-table">
+    <thead><tr><th>Cards</th><th>Per card</th><th>Total</th></tr></thead>
+    <tbody>
+      ${TIERS.map(t=>`<tr class="${t.qty===5?"best":""}">
+        <td>${t.qty} card${t.qty>1?"s":""}${t.qty===5?" · best value":""}</td>
+        <td>${money(Math.round(t.price/t.qty))}</td>
+        <td>${money(t.price)}</td>
+      </tr>`).join("")}
+    </tbody>
+  </table>`;
+}
+
+/* =========================================================
+   VIEWS
+   ========================================================= */
+function viewHome(){
+  return `
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="pill"><span class="dot"></span> KYC already completed</span>
+        <h1>Skip the wait.<br>Get your <em>verified</em> crypto card today.</h1>
+        <p class="lede">Every card arrives with KYC finished in advance. Pay in USDT, receive your access code instantly, and we message you on Telegram with the login details.</p>
+        <div class="hero-cta">
+          <a href="#/shop" class="btn btn-primary">Browse the shop</a>
+          <a href="#/cart" class="btn btn-ghost">View cart</a>
+        </div>
+        <div class="trust">
+          <span>⚡ Instant code delivery</span>
+          <span>🔒 Pre-verified accounts</span>
+          <span>💬 Telegram support</span>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="card-visual">
+          <div class="cv-top">
+            <span class="cv-brand">PantherKyc · Verified</span>
+            <span class="cv-chip"></span>
+          </div>
+          <span class="cv-num">•••• •••• •••• 4821</span>
+          <div class="cv-bottom"><span>KYC PRE-COMPLETED</span><span>2026</span></div>
+        </div>
+        <div class="art-rows">
+          <div class="art-row"><span>Delivery</span><b>Instant access code</b></div>
+          <div class="art-row"><span>Payment</span><b>USDT (Solana)</b></div>
+          <div class="art-row"><span>Contact</span><b>${esc(TG_HANDLE)}</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pad" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Featured products</h2>
+          <p>One card is $1,750 — two for $3,000, three for $4,200, five for $6,000.</p>
+        </div>
+        <a href="#/shop" class="btn btn-ghost btn-sm">See all products →</a>
+      </div>
+      <div class="grid">${PRODUCTS.slice(0,4).map(productCardHTML).join("")}</div>
+    </div>
+  </section>
+
+  <section class="pad" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><h2>Pricing</h2><p>Pricing applies to the total number of cards in your cart.</p></div></div>
+      <div style="max-width:520px">${tierTableHTML()}</div>
+    </div>
+  </section>
+
+  <section class="pad" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><h2>How it works</h2><p>Four steps from cart to working cards.</p></div></div>
+      <div class="grid">
+        ${[
+          ["1","Pick your cards","Choose the verified cards you want and add them to your cart."],
+          ["2","Pay in USDT","Send the exact total in USDT on the Solana network using the address at checkout."],
+          ["3","Confirm + Telegram","Press “I've already paid” and give us your Telegram handle. Your order code is generated instantly."],
+          ["4","Screenshot your code","Send a screenshot of your order code to ${TG_HANDLE} on Telegram. We verify payment and reply with the login details."]
+        ].map(([n,t,d])=>`<div class="panel">
+          <div class="step-n" style="width:30px;height:30px;margin-bottom:.7rem;background:var(--accent);border-color:var(--accent);color:#fff">${n}</div>
+          <h3 style="margin-bottom:.35rem">${t}</h3>
+          <p class="muted" style="font-size:.86rem">${d}</p>
+        </div>`).join("")}
+      </div>
+    </div>
+  </section>
+
+  <section class="pad" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><h2>Common questions</h2></div></div>
+      <div class="faq">
+        <details open><summary>Is physical delivery included?</summary><p>No. Everything is digital. You receive an order code on the confirmation page, and we send the card login details on Telegram.</p></details>
+        <details><summary>How do I pay?</summary><p>Checkout shows the USDT (Solana) address and exact total. Send the payment, press “I've already paid”, and enter your Telegram handle.</p></details>
+        <details><summary>Why do you need my Telegram?</summary><p>So we can verify your payment and send you the login details for your KYC'd card.</p></details>
+        <details><summary>How does pricing work?</summary><p>One card $1,750 · two $3,000 · three $4,200 · five $6,000. The tier is based on total cards in your cart.</p></details>
+      </div>
+    </div>
+  </section>`;
+}
+
+function viewShop(){
+  const q = state.search.trim().toLowerCase();
+  const list = PRODUCTS.filter(p=>{
+    const catOk = state.filter === "All" || p.category === state.filter;
+    const qOk = !q || (p.name+" "+p.desc+" "+p.category).toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+  return `
+  <section class="pad">
+    <div class="wrap">
+      <div class="sec-head"><div><h2>Shop</h2><p>Pre-verified crypto cards. Instant code delivery, USDT (Solana) payment only.</p></div></div>
+      <div style="margin-bottom:1.5rem;max-width:520px">${tierTableHTML()}</div>
+      <div class="toolbar">
+        ${CATEGORIES.map(c=>`<button class="chip ${state.filter===c?"active":""}" data-filter="${esc(c)}">${esc(c)}</button>`).join("")}
+        <input class="search" id="search" type="search" placeholder="Search products…" value="${esc(state.search)}" aria-label="Search products">
+      </div>
+      ${list.length ? `<div class="grid">${list.map(productCardHTML).join("")}</div>`
+        : `<div class="empty"><h3>No products found</h3><p class="muted">Try a different search or category.</p></div>`}
+    </div>
+  </section>`;
+}
+
+function viewProduct(id){
+  const p = getProduct(id);
+  if(!p) return viewNotFound();
+  const qty = state.qty[id] || 1;
+  const price = pricingFor(qty);
+  return `
+  <section class="pad">
+    <div class="wrap">
+      <div class="crumb"><a href="#/">Home</a><span>/</span><a href="#/shop">Shop</a><span>/</span><span>${esc(p.name)}</span></div>
+      <div class="detail">
+        <div class="detail-art">${miniCardHTML(p)}</div>
+        <div>
+          <span class="p-cat">${esc(p.category)} · KYC pre-completed</span>
+          <h1>${esc(p.name)}</h1>
+          <p class="muted">${esc(p.long)}</p>
+          <div class="price-lg">${money(price.total)}<small>${qty>1?`for ${qty} cards · ${money(price.perCard)} each`:"one-time"}</small></div>
+          <ul class="specs">${p.specs.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+          <div class="qty-line">
+            <div class="qty-box">
+              <button data-q="-1" aria-label="Decrease quantity">−</button>
+              <span id="detailQty">${qty}</span>
+              <button data-q="1" aria-label="Increase quantity">+</button>
+            </div>
+            <span class="muted" style="font-size:.82rem">Quantity</span>
+          </div>
+          ${qty>1 && price.saving>0 ? `<p class="tier-note" style="margin-bottom:1rem">Bundle rate applied — you save ${money(price.saving)}</p>` : ""}
+          <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+            <button class="btn btn-primary" data-add="${p.id}" data-qty="${qty}">Buy now</button>
+            <a href="#/shop" class="btn btn-ghost">Back to shop</a>
+          </div>
+          <div style="margin-top:1.5rem;max-width:420px">${tierTableHTML()}</div>
+          <div class="alert alert-info" style="margin-top:1.5rem">
+            <span>ℹ️</span>
+            <span>Digital product. No shipping. After payment you receive an order code, and login details come via Telegram.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function viewCart(){
+  if(!state.cart.length){
+    return `<section class="pad"><div class="wrap"><div class="empty">
+      <h2>Your cart is empty</h2>
+      <p class="muted" style="margin:.5rem 0 1.4rem">Add a verified card to get started.</p>
+      <a href="#/shop" class="btn btn-primary">Browse the shop</a>
+    </div></div></section>`;
+  }
+  const pr = cartPricing();
+  const items = state.cart.map(i=>{
+    const p = getProduct(i.id);
+    return `<div class="cart-item">
+      <div class="ci-thumb" style="background:${p.color}"></div>
+      <div>
+        <div class="ci-name"><a href="#/product/${p.id}">${esc(p.name)}</a></div>
+        <div class="ci-meta">${money(pr.perCard)} each · Instant code</div>
+        <div class="qty" style="margin-top:.45rem">
+          <button data-cart-q="${p.id}" data-d="-1" aria-label="Decrease">−</button>
+          <span>${i.qty}</span>
+          <button data-cart-q="${p.id}" data-d="1" aria-label="Increase">+</button>
+        </div>
+      </div>
+      <div>
+        <div class="ci-price">${money(pr.perCard*i.qty)}</div>
+        <button class="ci-remove" data-remove="${p.id}">Remove</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  return `
+  <section class="pad">
+    <div class="wrap">
+      <div class="sec-head"><div><h2>Your cart</h2><p>All products are digital.</p></div></div>
+      <div class="cart-layout">
+        <div class="panel">${items}</div>
+        <div class="panel">
+          <h3 style="margin-bottom:.9rem">Order summary</h3>
+          <div class="sum-row"><span>Items (${cartCount()})</span><span>${money(pr.listTotal)}</span></div>
+          ${pr.saving>0 ? `<div class="sum-row discount"><span>Bundle discount</span><span>−${money(pr.saving)}</span></div>` : ""}
+          <div class="sum-row"><span>Delivery</span><span>Instant · Digital</span></div>
+          <div class="sum-row"><span>Payment</span><span>USDT (Solana)</span></div>
+          <div class="sum-total"><span>Total</span><span>${money(pr.total)}</span></div>
+          ${cartCount()<5 ? `<p class="tier-note" style="margin-top:.6rem;text-align:right">Add ${5-cartCount()} more to unlock the 5-card rate</p>`:""}
+          <a href="#/checkout" class="btn btn-primary btn-block" style="margin-top:1rem">Proceed to checkout</a>
+          <a href="#/shop" class="btn btn-ghost btn-block" style="margin-top:.6rem">Continue shopping</a>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function viewCheckout(){
+  if(!state.cart.length){
+    return `<section class="pad"><div class="wrap"><div class="empty">
+      <h2>Nothing to check out</h2>
+      <p class="muted" style="margin:.5rem 0 1.4rem">Your cart is empty.</p>
+      <a href="#/shop" class="btn btn-primary">Browse the shop</a>
+    </div></div></section>`;
+  }
+  const pr = cartPricing();
+  const step = state.checkoutStep;
+  const items = state.cart.map(i=>{
+    const p = getProduct(i.id);
+    return `<div class="sum-row"><span>${esc(p.name)} × ${i.qty}</span><span>${money(pr.perCard*i.qty)}</span></div>`;
+  }).join("");
+
+  let body = "";
+
+  if(step === 1){
+    body = `<h3 style="margin-bottom:.3rem">Your details</h3>
+      <p class="muted" style="font-size:.84rem;margin-bottom:1.2rem">For your order record.</p>
+      <form id="detailsForm" novalidate>
+        <div class="field" id="f-name">
+          <label for="name">Full name</label>
+          <input id="name" autocomplete="name" required value="${esc(state.buyer.name)}" placeholder="Alex Morgan">
+          <span class="msg">Please enter your name.</span>
+        </div>
+        <div class="field" id="f-email">
+          <label for="email">Email address</label>
+          <input id="email" type="email" autocomplete="email" required value="${esc(state.buyer.email)}" placeholder="alex@example.com">
+          <span class="hint">Optional copy of your order.</span>
+          <span class="msg">Please enter a valid email.</span>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Continue to payment</button>
+      </form>`;
+  }
+
+  if(step === 2){
+    body = `<h3 style="margin-bottom:.3rem">Pay with USDT</h3>
+      <p class="muted" style="font-size:.84rem;margin-bottom:1.2rem">Send exactly <b>${money(pr.total)}</b> in USDT on the Solana network.</p>
+      <div class="pay-box">
+        <h3>Amount to send</h3>
+        <div class="pay-code" style="margin-top:.5rem;font-size:.95rem">${money(pr.total)} <span class="muted" style="font-size:.76rem">in USDT</span></div>
+        <div class="pay-row">
+          <div class="pay-code">USDT on Solana (SPL)<br>${esc(USDT_SOL)} <button class="copy" data-copy="${esc(USDT_SOL)}">Copy</button></div>
+        </div>
+        <p class="pay-note">Send only USDT over Solana to this address. Wrong-network transfers cannot be recovered.</p>
+      </div>
+      <div class="alert alert-warn">
+        <span>⚠️</span>
+        <span>After sending, press the button below and enter your Telegram handle. You'll get an order code to screenshot and send us.</span>
+      </div>
+      <button class="btn btn-dark btn-block" id="paidBtn">I've already paid</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:.6rem" id="backDetails">← Back to details</button>`;
+  }
+
+  if(step === 3){
+    body = `<h3 style="margin-bottom:.3rem">Last step — your Telegram handle</h3>
+      <p class="muted" style="font-size:.84rem;margin-bottom:1.2rem">We message you on Telegram to verify payment and send the login details.</p>
+      <form id="tgForm" novalidate>
+        <div class="field" id="f-tg">
+          <label for="tg">Telegram username</label>
+          <input id="tg" autocomplete="off" required value="${esc(state.buyer.tg)}" placeholder="@yourhandle">
+          <span class="hint">Include the @ symbol, e.g. @alexmorgan</span>
+          <span class="msg">Please enter a valid Telegram handle.</span>
+        </div>
+        <div class="alert alert-info">
+          <span>ℹ️</span>
+          <span>Your order code is generated when you submit. Screenshot it and send it to <b>${esc(TG_HANDLE)}</b> so we can match your payment.</span>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Confirm & get my order code</button>
+      </form>`;
+  }
+
+  return `
+  <section class="pad">
+    <div class="wrap">
+      <div class="sec-head"><div><h2>Checkout</h2></div></div>
+      <div class="steps">
+        <div class="step ${step===1?"active":step>1?"done":""}"><span class="step-n">${step>1?"✓":"1"}</span> Details</div>
+        <span class="sep"></span>
+        <div class="step ${step===2?"active":step>2?"done":""}"><span class="step-n">${step>2?"✓":"2"}</span> Payment</div>
+        <span class="sep"></span>
+        <div class="step ${step===3?"active":""}"><span class="step-n">3</span> Telegram</div>
+      </div>
+      <div class="cart-layout">
+        <div class="panel">${body}</div>
+        <div class="panel">
+          <h3 style="margin-bottom:.9rem">Order summary</h3>
+          ${items}
+          ${pr.saving>0 ? `<div class="sum-row discount"><span>Bundle discount</span><span>−${money(pr.saving)}</span></div>` : ""}
+          <div class="sum-total"><span>Total</span><span>${money(pr.total)}</span></div>
+          <div class="alert alert-info" style="margin-top:1rem;margin-bottom:0">
+            <span>🔒</span><span>Digital delivery only.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function viewConfirmation(){
+  let order = null;
+  try{ order = JSON.parse(localStorage.getItem(ORDER_KEY) || "null"); }catch{}
+  if(!order || !order.codes || !order.codes.length){
+    return `<section class="pad"><div class="wrap"><div class="empty">
+      <h2>No recent order</h2>
+      <p class="muted" style="margin:.5rem 0 1.4rem">Complete a purchase to see your order code.</p>
+      <a href="#/shop" class="btn btn-primary">Browse the shop</a>
+    </div></div></section>`;
+  }
+
+  const codesHTML = order.codes.map(c=>`
+    <div class="code-card">
+      <div class="code-card-top">
+        <h4>${esc(c.name)}</h4>
+        <span class="tag">Order reference</span>
+      </div>
+      <div class="code-row">
+        <span class="code-val">${esc(c.code)}</span>
+        <button class="copy" data-copy="${esc(c.code)}">Copy</button>
+      </div>
+      <div class="meta-list">
+        <span><b>Next step:</b> screenshot this and send it to ${esc(TG_HANDLE)}</span>
+        <span><b>Login details:</b> sent on Telegram after payment verification</span>
+      </div>
+    </div>`).join("");
+
+  return `
+  <section class="pad">
+    <div class="wrap" style="max-width:780px">
+      <div class="confirm-hero">
+        <div class="ok-ring">✓</div>
+        <h2>Order created</h2>
+        <p class="muted">Order <b>${esc(order.id)}</b> · ${esc(order.date)}</p>
+      </div>
+
+      <div class="alert alert-warn">
+        <span>📸</span>
+        <span><b>Almost done.</b> Screenshot the code${order.codes.length>1?"s":""} below and send ${order.codes.length>1?"them":"it"} to <b>${esc(TG_HANDLE)}</b> on Telegram. We verify your payment and reply with the login details.</span>
+      </div>
+
+      <div class="panel" style="margin-bottom:1rem">
+        <h3 style="margin-bottom:1rem">Your order code${order.codes.length>1?"s":""}</h3>
+        ${codesHTML}
+        <button class="btn btn-ghost btn-block" id="copyAll" style="margin-top:.4rem">Copy all codes</button>
+        <button class="btn btn-ghost btn-block" id="downloadCodes" style="margin-top:.6rem">Download as .txt</button>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-bottom:.6rem">Order details</h3>
+        <div class="meta-list" style="font-size:.85rem">
+          <span><b>Name:</b> ${esc(order.name)}</span>
+          <span><b>Email:</b> ${esc(order.email || "—")}</span>
+          <span><b>Telegram:</b> ${esc(order.tg)}</span>
+          <span><b>Total:</b> ${money(order.total)}</span>
+          <span><b>Payment:</b> USDT (Solana) · pending manual verification</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:.6rem;margin-top:1.2rem;flex-wrap:wrap">
+        <a href="https://t.me/${esc(order.tg.replace(/^@/,""))}" target="_blank" rel="noopener" class="btn btn-primary">Open Telegram</a>
+        <a href="#/shop" class="btn btn-ghost">Continue shopping</a>
+      </div>
+    </div>
+  </section>`;
+}
+
+function viewNotFound(){
+  return `<section class="pad"><div class="wrap"><div class="empty">
+    <h2>Page not found</h2>
+    <p class="muted" style="margin:.5rem 0 1.4rem">That link doesn't exist.</p>
+    <a href="#/" class="btn btn-primary">Go home</a>
+  </div></div></section>`;
+}
+
+/* =========================================================
+   ROUTER
+   ========================================================= */
+function parseHash(){
+  const raw = location.hash.replace(/^#\/?/, "");
+  const parts = raw.split("/").filter(Boolean);
+  return parts.length ? parts : [""];
+}
+
+function render(){
+  const parts = parseHash();
+  const page = parts[0] || "";
+  let html = "";
+  if(page === "") html = viewHome();
+  else if(page === "shop") html = viewShop();
+  else if(page === "product" && parts[1]) html = viewProduct(parts[1]);
+  else if(page === "cart") html = viewCart();
+  else if(page === "checkout") html = viewCheckout();
+  else if(page === "confirmation") html = viewConfirmation();
+  else html = viewNotFound();
+
+  $("#app").innerHTML = html;
+  $("#cartCount").textContent = cartCount();
+  bindPageEvents();
+  closeDrawer();
+  window.scrollTo({top:0, behavior:"instant"});
+}
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+function bindPageEvents(){
+  document.querySelectorAll("[data-add]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      addToCart(btn.dataset.add, Math.max(1, parseInt(btn.dataset.qty || "1",10)));
+    });
+  });
+  document.querySelectorAll("[data-filter]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{ state.filter = btn.dataset.filter; render(); });
+  });
+  const search = $("#search");
+  if(search){
+    search.addEventListener("input", ()=>{
+      state.search = search.value;
+      render();
+      const s = $("#search");
+      if(s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
+    });
+  }
+  document.querySelectorAll("[data-q]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = parseHash()[1];
+      const cur = state.qty[id] || 1;
+      state.qty[id] = Math.min(10, Math.max(1, cur + parseInt(btn.dataset.q,10)));
+      render();
+    });
+  });
+  document.querySelectorAll("[data-cart-q]").forEach(btn=>{
+    btn.addEventListener("click", ()=>updateQty(btn.dataset.cartQ, parseInt(btn.dataset.d,10)));
+  });
+  document.querySelectorAll("[data-remove]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      state.cart = state.cart.filter(i=>i.id !== btn.dataset.remove);
+      saveCart(); toast("Item removed"); render();
+    });
+  });
+  document.querySelectorAll("[data-copy]").forEach(btn=>{
+    btn.addEventListener("click", ()=>copyText(btn.dataset.copy));
+  });
+
+  const detailsForm = $("#detailsForm");
+  if(detailsForm){
+    detailsForm.addEventListener("submit", e=>{
+      e.preventDefault();
+      const name = $("#name").value.trim();
+      const email = $("#email").value.trim();
+      setErr("f-name", name.length < 2);
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+      setErr("f-email", !emailOk);
+      if(name.length < 2 || !emailOk) return;
+      state.buyer.name = name;
+      state.buyer.email = email;
+      state.checkoutStep = 2;
+      render();
+    });
+  }
+  const paidBtn = $("#paidBtn");
+  if(paidBtn) paidBtn.addEventListener("click", ()=>{ state.checkoutStep = 3; render(); });
+  const backDetails = $("#backDetails");
+  if(backDetails) backDetails.addEventListener("click", ()=>{ state.checkoutStep = 1; render(); });
+
+  const tgForm = $("#tgForm");
+  if(tgForm){
+    tgForm.addEventListener("submit", e=>{
+      e.preventDefault();
+      let tg = $("#tg").value.trim();
+      if(tg && !tg.startsWith("@")) tg = "@" + tg;
+      const ok = /^@[A-Za-z0-9_]{4,32}$/.test(tg);
+      setErr("f-tg", !ok);
+      if(!ok) return;
+      state.buyer.tg = tg;
+      finalizeOrder();
+    });
+  }
+
+  const copyAll = $("#copyAll");
+  if(copyAll){
+    copyAll.addEventListener("click", ()=>{
+      let order = null;
+      try{ order = JSON.parse(localStorage.getItem(ORDER_KEY) || "null"); }catch{}
+      if(!order) return;
+      copyText(order.codes.map(c=>`${c.name}: ${c.code}`).join("\n"));
+    });
+  }
+  const dl = $("#downloadCodes");
+  if(dl){
+    dl.addEventListener("click", ()=>{
+      let order = null;
+      try{ order = JSON.parse(localStorage.getItem(ORDER_KEY) || "null"); }catch{}
+      if(!order) return;
+      const text =
+        `PantherKyc Order ${order.id}\nDate: ${order.date}\nName: ${order.name}\nEmail: ${order.email}\nTelegram: ${order.tg}\nTotal: ${money(order.total)}\n\n` +
+        order.codes.map(c=>`${c.name}\n  CODE: ${c.code}\n`).join("\n") +
+        `\nScreenshot and send to ${TG_HANDLE} for login details.\nKeep this file safe.`;
+      const blob = new Blob([text], {type:"text/plain"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `pantherkyc-order-${order.id}.txt`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  }
+}
+
+function setErr(fieldId, isErr){
+  const el = document.getElementById(fieldId);
+  if(el) el.classList.toggle("err", !!isErr);
+}
+function addToCart(id, qty){
+  const p = getProduct(id);
+  if(!p) return;
+  const existing = state.cart.find(i=>i.id === id);
+  if(existing) existing.qty = Math.min(10, existing.qty + qty);
+  else state.cart.push({id, qty});
+  saveCart();
+  $("#cartCount").textContent = cartCount();
+  toast(`${p.name} added to cart`);
+}
+function updateQty(id, delta){
+  const item = state.cart.find(i=>i.id === id);
+  if(!item) return;
+  item.qty = Math.min(10, Math.max(1, item.qty + delta));
+  saveCart(); render();
+}
+function finalizeOrder(){
+  const codes = [];
+  state.cart.forEach(item=>{
+    const p = getProduct(item.id);
+    for(let i=0;i<item.qty;i++){
+      codes.push({ name: p.name, code: generateCode(p) });
+    }
+  });
+  const order = {
+    id: "PK-" + randChars(6, "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789"),
+    date: new Date().toLocaleString("en-US", {dateStyle:"medium", timeStyle:"short"}),
+    name: state.buyer.name,
+    email: state.buyer.email,
+    tg: state.buyer.tg,
+    total: cartPricing().total,
+    codes
+  };
+  try{ localStorage.setItem(ORDER_KEY, JSON.stringify(order)); }catch{}
+  state.cart = [];
+  saveCart();
+  state.checkoutStep = 1;
+  $("#cartCount").textContent = "0";
+  location.hash = "#/confirmation";
+}
+
+/* =========================================================
+   MOBILE DRAWER
+   ========================================================= */
+const drawer = $("#drawer");
+const scrim = $("#scrim");
+const burger = $("#burger");
+function openDrawer(){
+  drawer.classList.add("open");
+  scrim.classList.add("open");
+  drawer.setAttribute("aria-hidden","false");
+  burger.setAttribute("aria-expanded","true");
+}
+function closeDrawer(){
+  drawer.classList.remove("open");
+  scrim.classList.remove("open");
+  drawer.setAttribute("aria-hidden","true");
+  burger.setAttribute("aria-expanded","false");
+}
+burger.addEventListener("click", openDrawer);
+$("#drawerClose").addEventListener("click", closeDrawer);
+scrim.addEventListener("click", closeDrawer);
+drawer.querySelectorAll("a").forEach(a=>a.addEventListener("click", closeDrawer));
+document.addEventListener("keydown", e=>{ if(e.key === "Escape") closeDrawer(); });
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+window.addEventListener("hashchange", render);
+if(!location.hash) location.hash = "#/";
+render();
+</script>
+</body>
+</html>
